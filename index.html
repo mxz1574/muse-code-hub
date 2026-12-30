@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Muse 码池分发台 · 把邀请码送到更多公开码池</title>
+<style>
+  :root {
+    --bg: #f6f5f2;
+    --bg-soft: #efede8;
+    --surface: #ffffff;
+    --surface-2: #faf9f6;
+    --ink: #1b1a26;
+    --ink-2: #55536a;
+    --ink-3: #83819a;
+    --line: #e4e1da;
+    --line-strong: #d5d0c6;
+    --accent: #5b4be0;
+    --accent-soft: #eeeaff;
+    --accent-ink: #4635c7;
+    --mint: #168a6a;
+    --mint-soft: #e5f6ef;
+    --amber: #b76e14;
+    --amber-soft: #fdf2e1;
+    --coral: #c9534b;
+    --coral-soft: #fbeceb;
+    --shadow: 0 1px 2px rgba(27,26,38,.04), 0 10px 30px -18px rgba(27,26,38,.18);
+    --shadow-lg: 0 24px 60px -28px rgba(27,26,38,.28);
+    --radius: 18px;
+  }
+  [data-theme="dark"] {
+    --bg: #13131b;
+    --bg-soft: #1b1b26;
+    --surface: #1e1e2b;
+    --surface-2: #242433;
+    --ink: #f2f1f8;
+    --ink-2: #b7b5c9;
+    --ink-3: #85839c;
+    --line: #313144;
+    --line-strong: #42425a;
+    --accent: #a79bff;
+    --accent-soft: #2d2852;
+    --accent-ink: #d3ccff;
+    --mint: #5dd1ae;
+    --mint-soft: #1c3d35;
+    --amber: #eab464;
+    --amber-soft: #40311d;
+    --coral: #f08d85;
+    --coral-soft: #432729;
+    --shadow: 0 1px 2px rgba(0,0,0,.2), 0 12px 30px -18px rgba(0,0,0,.6);
+    --shadow-lg: 0 24px 60px -28px rgba(0,0,0,.75);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  img { max-width: 100%; height: auto; }
+  button, input, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  .mono { font-family: ui-monospace, "SFMono-Regular", "Cascadia Mono", Consolas, monospace; }
+
+  .topbar {
+    position: sticky; top: 0; z-index: 30;
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--line);
+  }
+  .topbar-inner {
+    max-width: 1280px; margin: 0 auto; padding: 14px 24px;
+    display: flex; align-items: center; gap: 14px;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .brand-mark {
+    width: 38px; height: 38px; border-radius: 11px; flex: none;
+    background: linear-gradient(135deg, var(--accent), #8c6cf6);
+    color: #fff; display: grid; place-items: center;
+    box-shadow: 0 6px 18px -6px rgba(91,75,224,.55);
+  }
+  .brand-name { font-weight: 750; letter-spacing: -.02em; font-size: 16px; }
+  .brand-sub { color: var(--ink-3); font-size: 12px; margin-top: -2px; }
+  .topbar-actions { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    border: 1px solid var(--line-strong); background: var(--surface);
+    border-radius: 10px; padding: 8px 13px; font-weight: 600; font-size: 13px;
+    transition: transform .12s ease, background .15s ease, border-color .15s ease, box-shadow .15s ease;
+    white-space: nowrap;
+  }
+  .btn:hover { transform: translateY(-1px); border-color: var(--accent); }
+  .btn:active { transform: translateY(0); }
+  .btn-primary {
+    background: var(--accent); border-color: var(--accent); color: #fff;
+    box-shadow: 0 8px 20px -10px rgba(91,75,224,.8);
+  }
+  [data-theme="dark"] .btn-primary { color: #171322; }
+  .btn-primary:hover { filter: brightness(1.06); }
+  .btn-ghost { background: transparent; border-color: transparent; }
+  .btn-ghost:hover { background: var(--bg-soft); border-color: transparent; }
+  .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+  .btn-icon { width: 34px; height: 34px; padding: 0; }
+
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 26px 24px 56px; }
+
+  .hero {
+    position: relative; overflow: hidden;
+    border-radius: 24px; padding: 30px 34px;
+    background:
+      radial-gradient(900px 280px at 88% -20%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%),
+      radial-gradient(600px 220px at 10% 120%, color-mix(in srgb, var(--mint) 16%, transparent), transparent 70%),
+      var(--surface);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow);
+    display: grid; grid-template-columns: 1.35fr 1fr; gap: 28px; align-items: center;
+  }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 7px;
+    font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+    color: var(--accent-ink); background: var(--accent-soft);
+    padding: 5px 10px; border-radius: 999px;
+  }
+  .hero h1 { font-size: clamp(24px, 3.2vw, 36px); line-height: 1.2; margin: 14px 0 10px; letter-spacing: -.03em; }
+  .hero p { color: var(--ink-2); margin: 0; max-width: 54ch; }
+  .hero-note { margin-top: 14px; font-size: 12.5px; color: var(--ink-3); }
+  .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .stat {
+    background: color-mix(in srgb, var(--surface-2) 92%, var(--accent) 4%);
+    border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px;
+  }
+  .stat-num { font-size: 26px; font-weight: 780; letter-spacing: -.04em; line-height: 1.15; }
+  .stat-label { font-size: 12px; color: var(--ink-3); margin-top: 3px; }
+  .stat-accent .stat-num { color: var(--accent-ink); }
+  .stat-mint .stat-num { color: var(--mint); }
+
+  .layout { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr); gap: 20px; margin-top: 22px; align-items: start; }
+  .panel {
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: var(--radius); box-shadow: var(--shadow);
+  }
+  .panel-head {
+    padding: 18px 20px 14px; border-bottom: 1px solid var(--line);
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  }
+  .panel-title { font-size: 16px; font-weight: 730; letter-spacing: -.02em; }
+  .panel-desc { font-size: 12px; color: var(--ink-3); margin-top: 2px; }
+  .panel-head .spacer { flex: 1; }
+  .panel-body { padding: 18px 20px 20px; }
+
+  .field {
+    width: 100%; background: var(--surface-2); border: 1px solid var(--line-strong);
+    border-radius: 10px; padding: 9px 12px; outline: none; transition: border-color .15s, box-shadow .15s;
+  }
+  .field:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .toolbar .search { flex: 1; min-width: 160px; }
+
+  .code-list { display: grid; gap: 12px; margin-top: 16px; }
+  .ticket {
+    position: relative; display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center;
+    padding: 15px 16px; border-radius: 14px;
+    background: var(--surface-2); border: 1px solid var(--line);
+    transition: border-color .15s ease, transform .12s ease, box-shadow .15s ease;
+  }
+  .ticket:hover { border-color: var(--line-strong); transform: translateY(-1px); box-shadow: var(--shadow); }
+  .ticket.selected { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .ticket::before, .ticket::after {
+    content: ""; position: absolute; top: 50%; width: 12px; height: 12px;
+    border-radius: 50%; background: var(--bg); border: 1px solid var(--line);
+    transform: translateY(-50%);
+  }
+  .ticket::before { left: -7px; }
+  .ticket::after { right: -7px; }
+  .ticket-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .code-text { font-size: 21px; font-weight: 800; letter-spacing: .12em; }
+  .check { width: 17px; height: 17px; accent-color: var(--accent); cursor: pointer; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 650;
+    padding: 3px 8px; border-radius: 999px;
+  }
+  .badge-mint { background: var(--mint-soft); color: var(--mint); }
+  .badge-amber { background: var(--amber-soft); color: var(--amber); }
+  .badge-accent { background: var(--accent-soft); color: var(--accent-ink); }
+  .badge-muted { background: var(--bg-soft); color: var(--ink-3); }
+  .ticket-meta { font-size: 12px; color: var(--ink-3); margin-top: 6px; }
+  .ticket-actions { display: flex; gap: 6px; align-items: center; }
+
+  .add-box {
+    margin-top: 16px; padding: 14px; border-radius: 13px;
+    background: var(--surface-2); border: 1px dashed var(--line-strong);
+  }
+  .add-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .add-row .field { flex: 1; min-width: 130px; }
+  .add-hint { font-size: 11.5px; color: var(--ink-3); margin-top: 8px; }
+
+  .selected-bar {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    padding: 12px 14px; border-radius: 12px; background: var(--accent-soft);
+    border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
+    margin-bottom: 16px;
+  }
+  .selected-bar strong { color: var(--accent-ink); }
+  .selected-bar .spacer { flex: 1; }
+
+  .platforms { display: grid; gap: 11px; }
+  .platform {
+    padding: 14px 15px; border-radius: 13px; background: var(--surface-2);
+    border: 1px solid var(--line); transition: border-color .15s;
+  }
+  .platform:hover { border-color: var(--line-strong); }
+  .platform-top { display: flex; align-items: flex-start; gap: 10px; }
+  .platform-dot {
+    width: 30px; height: 30px; border-radius: 9px; flex: none;
+    display: grid; place-items: center; font-weight: 800; font-size: 12px;
+    background: var(--accent-soft); color: var(--accent-ink);
+  }
+  .platform-name { font-weight: 700; font-size: 13.5px; }
+  .platform-name a { color: inherit; text-decoration: none; }
+  .platform-name a:hover { color: var(--accent-ink); text-decoration: underline; }
+  .platform-rule { font-size: 12px; color: var(--ink-2); margin-top: 4px; }
+  .platform-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 11px; padding-left: 40px; }
+  .sent-tag { font-size: 11px; color: var(--mint); font-weight: 650; margin-top: 8px; padding-left: 40px; }
+
+  .boundary { margin-top: 20px; padding: 18px 20px; border-radius: var(--radius); background: var(--amber-soft); border: 1px solid color-mix(in srgb, var(--amber) 30%, transparent); }
+  .boundary h3 { margin: 0 0 8px; font-size: 14px; color: var(--amber); }
+  .boundary p { margin: 0 0 6px; font-size: 12.5px; color: var(--ink-2); }
+  .boundary p:last-child { margin-bottom: 0; }
+
+  .sources { margin-top: 16px; padding: 18px 20px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); }
+  .sources h3 { margin: 0 0 10px; font-size: 14px; }
+  .sources ol { margin: 0; padding-left: 20px; font-size: 12px; color: var(--ink-2); }
+  .sources li { margin-bottom: 6px; }
+  .sources a { color: var(--accent-ink); }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 26px; transform: translate(-50%, 20px);
+    background: var(--ink); color: var(--surface); padding: 11px 18px; border-radius: 12px;
+    font-weight: 600; font-size: 13px; box-shadow: var(--shadow-lg);
+    opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 60;
+    max-width: min(92vw, 520px); text-align: center;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  .empty { text-align: center; padding: 36px 12px; color: var(--ink-3); }
+
+  @media (max-width: 980px) {
+    .hero, .layout { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 560px) {
+    .topbar-inner { padding: 12px 14px; }
+    .wrap { padding: 18px 14px 40px; }
+    .hero { padding: 22px 18px; }
+    .panel-head, .panel-body { padding-left: 14px; padding-right: 14px; }
+    .ticket { grid-template-columns: 1fr; }
+    .ticket-actions { justify-content: flex-start; }
+    .platform-actions, .sent-tag { padding-left: 0; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4V8Z"/><path d="M13 6v12" stroke-dasharray="2 2"/></svg>
+      </div>
+      <div>
+        <div class="brand-name">Muse 码池分发台</div>
+        <div class="brand-sub">整理邀请码，逐个送到公开码池</div>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn btn-sm" id="exportBtn" type="button">导出记录</button>
+      <button class="btn btn-sm btn-icon" id="themeBtn" type="button" aria-label="切换深浅色" title="切换深浅色">◐</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <span class="eyebrow">社区互助 · 本地运行 · 无需登录</span>
+      <h1>把好码，送到更多池子</h1>
+      <p>这个页面把用户手里的 Muse 邀请码排成票券，勾好后一键打开各公开码池的提交入口，并自动复制该码与说明文案。用户还能把每个码的发站进度记在本机，避免漏发或重发。</p>
+      <p class="hero-note">数据只保存在用户当前浏览器的本地存储里，页面不会把邀请码上传到这个工具自己的服务器。</p>
+    </div>
+    <div class="stats">
+      <div class="stat stat-accent"><div class="stat-num" id="statCodes">9</div><div class="stat-label">当前管理的邀请码</div></div>
+      <div class="stat"><div class="stat-num">6</div><div class="stat-label">已核对规则的公开码池</div></div>
+      <div class="stat stat-mint"><div class="stat-num" id="statSent">0</div><div class="stat-label">本机记录的已发次数</div></div>
+      <div class="stat"><div class="stat-num" id="statPublished">9</div><div class="stat-label">已核验上线「AI 码池」</div></div>
+    </div>
+  </section>
+
+  <div class="layout">
+    <section class="panel" aria-label="邀请码管理">
+      <div class="panel-head">
+        <div>
+          <div class="panel-title">我的邀请码</div>
+          <div class="panel-desc">勾选要分发的码；「复制」按钮会把码直接放进剪贴板</div>
+        </div>
+        <div class="spacer"></div>
+        <button class="btn btn-sm" id="selectAllBtn" type="button">全选</button>
+      </div>
+      <div class="panel-body">
+        <div class="toolbar">
+          <input class="field search" id="searchInput" type="search" placeholder="按邀请码或备注搜索" aria-label="按邀请码或备注搜索">
+          <button class="btn btn-sm" id="clearBtn" type="button">清空选择</button>
+        </div>
+        <div class="code-list" id="codeList"></div>
+        <div class="add-box">
+          <div class="add-row">
+            <input class="field mono" id="newCode" maxlength="6" placeholder="新增 6 位邀请码" aria-label="新增 6 位邀请码">
+            <button class="btn btn-primary btn-sm" id="addBtn" type="button">加入列表</button>
+          </div>
+          <div class="add-hint">校验规则：6 位大写英文字母或数字，重复码会被拒绝。此规则对应各公开码池的通用格式（详见下方来源）。</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" aria-label="分发控制台">
+      <div class="panel-head">
+        <div>
+          <div class="panel-title">分发控制台</div>
+          <div class="panel-desc">每个平台按自己的规则收码；本台负责备好链接与文案</div>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="selected-bar">
+          <strong id="selectedSummary">已选 9 个码</strong>
+          <div class="spacer"></div>
+          <button class="btn btn-sm btn-primary" id="batchGithubBtn" type="button">批量打开 GitHub 预填表单</button>
+          <button class="btn btn-sm" id="copyAllBtn" type="button">复制批量文案</button>
+        </div>
+        <div class="platforms" id="platformList"></div>
+      </div>
+    </section>
+  </div>
+
+  <section class="boundary">
+    <h3>事实边界：这个工具能做什么，不能做什么</h3>
+    <p>可验证事实：各大码池没有公开统一的写入接口。GitHub 的 Muse Invite Hub 通过 Issue 表单收码，AI 码池通过自己的站内表单收码，其余站点也各自维护提交入口。</p>
+    <p>因此本工具提供预填链接、剪贴板文案与本机进度记录，不会声称已经替用户把码写进第三方数据库。用户点开对应站点并完成该站要求的确认步骤后，才算发布成功。</p>
+    <p>用户若要核验发布结果，请回到对应码池的公开页面搜索该邀请码。本工具里的「标记已发」只代表用户本机勾选，不代表第三方站点已经收录。</p>
+  </section>
+
+  <section class="sources">
+    <h3>公开来源（MLA）</h3>
+    <ol>
+      <li>ePlus-DEV. <em>muse-invite-hub</em>. GitHub, <a href="https://github.com/ePlus-DEV/muse-invite-hub" target="_blank" rel="noopener noreferrer">https://github.com/ePlus-DEV/muse-invite-hub</a>. Accessed 30 Dec. 2026.</li>
+      <li>ePlus-DEV. "✦ Share a Muse invite code." <em>GitHub Issue Template</em>, <a href="https://github.com/ePlus-DEV/muse-invite-hub/blob/main/.github/ISSUE_TEMPLATE/share-code.yml" target="_blank" rel="noopener noreferrer">github.com/ePlus-DEV/muse-invite-hub/blob/main/.github/ISSUE_TEMPLATE/share-code.yml</a>. Accessed 30 Dec. 2026.</li>
+      <li>"AI 码池 | 免费 Muse 邀请码与 Cue 邀请码共享." <em>AI 码池</em>, <a href="https://ai-code-pool.netlify.app/submit" target="_blank" rel="noopener noreferrer">https://ai-code-pool.netlify.app/submit</a>. Accessed 30 Dec. 2026.</li>
+      <li>常登科. "免费 Muse / Cue 邀请码共享：AI 码池." <em>DEV Community</em>, 21 Nov. 2026, <a href="https://dev.to/jerry01jerry/mian-fei-muse-cue-yao-qing-ma-gong-xiang-ai-ma-chi-4pkl" target="_blank" rel="noopener noreferrer">dev.to/jerry01jerry/mian-fei-muse-cue-yao-qing-ma-gong-xiang-ai-ma-chi-4pkl</a>.</li>
+      <li>WRM-FW. <em>Muse 邀请码互助站 (Muse Invite Code Hub)</em>. GitHub, <a href="https://github.com/WRM-FW/muse-invite-hub" target="_blank" rel="noopener noreferrer">https://github.com/WRM-FW/muse-invite-hub</a>. Accessed 30 Dec. 2026.</li>
+      <li>"Muse 邀請碼交換板." <em>BobaTools</em>, <a href="https://bobatools.com/zh-tw/tools/muse-invite-codes" target="_blank" rel="noopener noreferrer">https://bobatools.com/zh-tw/tools/muse-invite-codes</a>. Accessed 30 Dec. 2026.</li>
+      <li>"Muse invite codes that still work." <em>FreshInvites</em>, <a href="https://freshinvites.com/" target="_blank" rel="noopener noreferrer">https://freshinvites.com/</a>. Accessed 30 Dec. 2026.</li>
+      <li>"Muse 邀请码." <em>SysOSX</em>, <a href="https://www.sysosx.com/zh-cn/tools/muse-invite-codes" target="_blank" rel="noopener noreferrer">https://www.sysosx.com/zh-cn/tools/muse-invite-codes</a>. Accessed 30 Dec. 2026.</li>
+    </ol>
+  </section>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  "use strict";
+  const STORAGE_KEY = "muse-code-hub-v1";
+  const DEFAULT_NOTE = "社区免费分享；注册后 48 小时内在 Muse 设置中兑换，具体名额与奖励以 Muse 官方页面为准。";
+  const SEED = ["BER2FP","5BENUD","X5BA0K","3LX59Y","8FT1VV","8T1W4Y","5O5UBN","TUUUV3","7EL00P"];
+
+  const PLATFORMS = [
+    {
+      id: "eplus", name: "Muse Invite Hub（GitHub）", initial: "MH",
+      url: "https://github.com/ePlus-DEV/muse-invite-hub/issues/new?template=share-code.yml",
+      rule: "Issue 表单单次支持 1–10 个不同的 6 位码；invite_code 与 code_source 为必填；需 GitHub 登录，按码来源勾选确认，多码不要填共享配额数字。也可改用 @muse_invite_hub_bot 免登录提交。",
+      mode: "github", badge: "支持批量 1–10 码"
+    },
+    {
+      id: "aipool", name: "AI 码池", initial: "AI",
+      url: "https://ai-code-pool.netlify.app/submit",
+      rule: "无需登录，每次提交 1 个码；必填「奖励说明」；默认展示 30 天。用户给出的 9 个码已在 2026-12-30 核验上线此站。",
+      mode: "single", badge: "9 个码已上线"
+    },
+    {
+      id: "bobatools", name: "Muse 邀請碼交換板（BobaTools）", initial: "BT",
+      url: "https://bobatools.com/zh-tw/tools/muse-invite-codes",
+      rule: "只贴邀请码，不留姓名或联系方式；6–8 位英数；同一网络每天最多分享 3 组；码最多显示 30 天。",
+      mode: "single", badge: "每日限 3 组"
+    },
+    {
+      id: "freshinvites", name: "FreshInvites", initial: "FI",
+      url: "https://freshinvites.com/",
+      rule: "免费、无需注册、不追踪；在 Share your code 栏发帖；码在列表停留 30 天。",
+      mode: "single", badge: "免登录"
+    },
+    {
+      id: "sysosx", name: "SysOSX Muse 邀请码", initial: "SX",
+      url: "https://www.sysosx.com/zh-cn/tools/muse-invite-codes",
+      rule: "无需账号；在「分享你的邀请码」栏提交；邀请链接可选；挂牌无过期日期，3 个不同 IP 举报后隐藏。",
+      mode: "single", badge: "免登录"
+    },
+    {
+      id: "wrmfw", name: "Muse 邀请码互助站（WRM-FW）", initial: "WR",
+      url: "https://musecode.pages.dev/",
+      rule: "每个浏览器令牌限分享 1 个码、最多使用 2 个码；必须是 6 位大写字母或数字；发布时需填剩余次数 1–30。",
+      mode: "single", badge: "每浏览器限 1 码"
+    }
+  ];
+
+  const state = loadState();
+  const selected = new Set(state.codes.map(c => c.code));
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.codes) && parsed.sent) return parsed;
+      }
+    } catch (_) {}
+    return {
+      codes: SEED.map(code => ({
+        code,
+        note: DEFAULT_NOTE,
+        published: { aipool: "2026-12-30 已核验上线" }
+      })),
+      sent: {}
+    };
+  }
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    catch (_) { toast("本机存储写入失败，请检查浏览器隐私设置"); }
+  }
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[ch]));
+  }
+  let toastTimer = null;
+  function toast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+  }
+  async function copyText(text, msg) {
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+      }
+      toast(msg || "已复制到剪贴板");
+    } catch (_) {
+      toast("复制失败，请手动选中文本复制");
+    }
+  }
+  function selectedCodes() {
+    return state.codes.filter(c => selected.has(c.code)).map(c => c.code);
+  }
+  function githubPrefillUrl(codes) {
+    const params = new URLSearchParams({
+      template: "share-code.yml",
+      title: "[Invite] " + codes.join(", "),
+      invite_code: codes.join(", ")
+    });
+    return "https://github.com/ePlus-DEV/muse-invite-hub/issues/new?" + params.toString();
+  }
+  function batchText(codes) {
+    return "免费分享 Muse 邀请码：" + codes.join("、") +
+      "。请在 muse.ai/join 加入后 48 小时内在设置中手动兑换（网页：Settings > General > Usage > Redeem invite code；App：设置 > Redeem token）。邀请码完全免费，请勿付费购买，也不要提供密码或验证码。剩余名额与奖励以 Muse 官方页面为准。";
+  }
+  function countSent() {
+    let n = 0;
+    Object.values(state.sent).forEach(m => { n += Object.keys(m).length; });
+    return n;
+  }
+
+  function render() {
+    document.getElementById("statCodes").textContent = state.codes.length;
+    document.getElementById("statSent").textContent = countSent();
+    document.getElementById("statPublished").textContent = state.codes.filter(c => c.published && c.published.aipool).length;
+    const codes = selectedCodes();
+    document.getElementById("selectedSummary").textContent = codes.length ? "已选 " + codes.length + " 个码" : "尚未选择邀请码";
+    document.getElementById("batchGithubBtn").disabled = codes.length === 0;
+    document.getElementById("copyAllBtn").disabled = codes.length === 0;
+
+    const q = document.getElementById("searchInput").value.trim().toLowerCase();
+    const list = document.getElementById("codeList");
+    const visible = state.codes.filter(c => !q || c.code.toLowerCase().includes(q) || (c.note || "").toLowerCase().includes(q));
+    if (!visible.length) {
+      list.innerHTML = '<div class="empty">当前筛选条件下没有邀请码。用户可以在下方加入新码，或清空搜索词。</div>';
+    } else {
+      list.innerHTML = visible.map(c => {
+        const isSel = selected.has(c.code);
+        const pub = c.published && c.published.aipool;
+        const sentCount = state.sent[c.code] ? Object.keys(state.sent[c.code]).length : 0;
+        return '<div class="ticket' + (isSel ? ' selected' : '') + '" data-code="' + escapeHtml(c.code) + '">' +
+          '<div>' +
+            '<div class="ticket-top">' +
+              '<input class="check" type="checkbox" data-act="select" ' + (isSel ? 'checked' : '') + ' aria-label="选择 ' + escapeHtml(c.code) + '">' +
+              '<span class="code-text mono">' + escapeHtml(c.code) + '</span>' +
+              (pub ? '<span class="badge badge-mint">AI 码池已上线</span>' : '<span class="badge badge-muted">待核验</span>') +
+              (sentCount ? '<span class="badge badge-accent">已标记 ' + sentCount + ' 站</span>' : '') +
+            '</div>' +
+            '<div class="ticket-meta">' + escapeHtml(c.note || DEFAULT_NOTE) + '</div>' +
+          '</div>' +
+          '<div class="ticket-actions">' +
+            '<button class="btn btn-sm" type="button" data-act="copy" data-code="' + escapeHtml(c.code) + '">复制</button>' +
+            '<button class="btn btn-sm btn-ghost" type="button" data-act="remove" data-code="' + escapeHtml(c.code) + '" aria-label="移除 ' + escapeHtml(c.code) + '">移除</button>' +
+          '</div>' +
+        '</div>';
+      }).join("");
+    }
+
+    document.getElementById("platformList").innerHTML = PLATFORMS.map(p => {
+      const sentForPlatform = codes.filter(code => state.sent[code] && state.sent[code][p.id]).length;
+      return '<div class="platform">' +
+        '<div class="platform-top">' +
+          '<div class="platform-dot">' + p.initial + '</div>' +
+          '<div>' +
+            '<div class="platform-name"><a href="' + p.url + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(p.name) + ' ↗</a></div>' +
+            '<div class="platform-rule">' + escapeHtml(p.rule) + '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="platform-actions">' +
+          '<button class="btn btn-sm btn-primary" type="button" data-platform="' + p.id + '" data-act="open">' +
+            (p.mode === "github" ? "打开批量预填表单" : "打开提交页") +
+          '</button>' +
+          '<button class="btn btn-sm" type="button" data-platform="' + p.id + '" data-act="prep">复制文案并打开</button>' +
+          '<button class="btn btn-sm btn-ghost" type="button" data-platform="' + p.id + '" data-act="mark">标记所选已发</button>' +
+        '</div>' +
+        (sentForPlatform ? '<div class="sent-tag">本机记录：所选码中 ' + sentForPlatform + ' 个已标记发至此站</div>' : '') +
+      '</div>';
+    }).join("");
+  }
+
+  document.getElementById("codeList").addEventListener("click", e => {
+    const btn = e.target.closest("button[data-act]");
+    if (btn) {
+      const code = btn.dataset.code;
+      if (btn.dataset.act === "copy") copyText(code, "邀请码 " + code + " 已复制");
+      if (btn.dataset.act === "remove") {
+        state.codes = state.codes.filter(c => c.code !== code);
+        delete state.sent[code];
+        selected.delete(code);
+        saveState(); render(); toast("已从本机列表移除 " + code);
+      }
+      return;
+    }
+    const chk = e.target.closest('input[data-act="select"]');
+    if (chk) {
+      const ticket = chk.closest(".ticket");
+      const code = ticket.dataset.code;
+      if (chk.checked) selected.add(code); else selected.delete(code);
+      render();
+    }
+  });
+
+  document.getElementById("searchInput").addEventListener("input", render);
+  document.getElementById("selectAllBtn").addEventListener("click", () => {
+    state.codes.forEach(c => selected.add(c.code));
+    render(); toast("已全选 " + state.codes.length + " 个码");
+  });
+  document.getElementById("clearBtn").addEventListener("click", () => {
+    selected.clear(); render(); toast("已清空选择");
+  });
+  document.getElementById("addBtn").addEventListener("click", addCode);
+  document.getElementById("newCode").addEventListener("keydown", e => { if (e.key === "Enter") addCode(); });
+  function addCode() {
+    const input = document.getElementById("newCode");
+    const code = input.value.trim().toUpperCase();
+    if (!/^[A-Z0-9]{6}$/.test(code)) { toast("邀请码必须是 6 位大写英文字母或数字"); return; }
+    if (state.codes.some(c => c.code === code)) { toast("邀请码 " + code + " 已在列表中"); return; }
+    state.codes.push({ code, note: DEFAULT_NOTE, published: {} });
+    selected.add(code);
+    input.value = "";
+    saveState(); render(); toast("邀请码 " + code + " 已加入列表");
+  }
+
+  function requireSelection() {
+    const codes = selectedCodes();
+    if (!codes.length) { toast("请先勾选至少一个邀请码"); return null; }
+    return codes;
+  }
+  document.getElementById("batchGithubBtn").addEventListener("click", () => {
+    const codes = requireSelection();
+    if (!codes) return;
+    if (codes.length > 10) { toast("GitHub 表单单次最多 10 个码，请减少勾选数量"); return; }
+    window.open(githubPrefillUrl(codes), "_blank", "noopener");
+    toast("已打开预填表单；用户仍需登录 GitHub 并自行确认归属");
+  });
+  document.getElementById("copyAllBtn").addEventListener("click", () => {
+    const codes = requireSelection();
+    if (!codes) return;
+    copyText(batchText(codes), "批量分享文案已复制（含 " + codes.length + " 个码）");
+  });
+  document.getElementById("platformList").addEventListener("click", e => {
+    const btn = e.target.closest("button[data-platform]");
+    if (!btn) return;
+    const p = PLATFORMS.find(x => x.id === btn.dataset.platform);
+    const codes = requireSelection();
+    if (!codes) return;
+    if (btn.dataset.act === "open") {
+      const url = p.mode === "github" ? githubPrefillUrl(codes.slice(0, 10)) : p.url;
+      if (p.mode === "github" && codes.length > 10) toast("GitHub 表单单次最多 10 个码，已预填前 10 个");
+      window.open(url, "_blank", "noopener");
+    } else if (btn.dataset.act === "prep") {
+      const text = p.mode === "github" ? batchText(codes.slice(0, 10)) : codes[0] + "\n" + DEFAULT_NOTE;
+      copyText(text, p.mode === "github" ? "已复制批量文案，正在打开 GitHub 表单" : "已复制 " + codes[0] + " 与说明文案，正在打开提交页");
+      window.open(p.mode === "github" ? githubPrefillUrl(codes.slice(0, 10)) : p.url, "_blank", "noopener");
+    } else if (btn.dataset.act === "mark") {
+      codes.forEach(code => {
+        if (!state.sent[code]) state.sent[code] = {};
+        state.sent[code][p.id] = new Date().toISOString();
+      });
+      saveState(); render();
+      toast("已在本机标记 " + codes.length + " 个码发往 " + p.name);
+    }
+  });
+  document.getElementById("exportBtn").addEventListener("click", () => {
+    const lines = ["Muse 码池分发台导出记录 · " + new Date().toISOString(), ""];
+    state.codes.forEach(c => {
+      lines.push(c.code + "\t" + (c.published && c.published.aipool ? "AI 码池已上线" : "待核验") + "\t" + Object.keys(state.sent[c.code] || {}).join(","));
+    });
+    copyText(lines.join("\n"), "导出记录已复制到剪贴板");
+  });
+  document.getElementById("themeBtn").addEventListener("click", () => {
+    const cur = document.documentElement.getAttribute("data-theme");
+    const next = cur === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    localStorage.setItem(STORAGE_KEY + "-theme", next);
+  });
+
+  const savedTheme = localStorage.getItem(STORAGE_KEY + "-theme");
+  if (savedTheme) document.documentElement.setAttribute("data-theme", savedTheme);
+  render();
+})();
+</script>
+</body>
+</html>
